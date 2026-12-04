@@ -72,9 +72,14 @@ fn switch(config: &Config, hid: &mut sys::HidApi, channel: Channel) -> Result<()
 fn watch(config: &Config, hid: &mut sys::HidApi) -> Result<()> {
     let desktop = sys::Desktop::new()?;
     let mut watcher = Watcher::new(config)?;
+    let mut access = sys::AccessWatch::new()?;
     info!("watching the cursor");
     loop {
-        watcher.poll(&desktop, hid, Instant::now());
+        let now = Instant::now();
+        watcher.poll(&desktop, hid, now);
+        if let Some(access) = &mut access {
+            access.poll(now)?;
+        }
         thread::sleep(POLL_INTERVAL);
     }
 }

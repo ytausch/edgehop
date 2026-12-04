@@ -11,12 +11,12 @@ pub use hid::HidApi;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
-pub use macos::{Desktop, access_granted, config_dir};
+pub use macos::{AccessWatch, Desktop, access_granted, config_dir};
 
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
-pub use windows::{Desktop, access_granted, config_dir};
+pub use windows::{AccessWatch, Desktop, access_granted, config_dir};
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 compile_error!("edgehop supports only macOS and Windows");

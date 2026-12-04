@@ -6,7 +6,7 @@
 //! both are in physical pixels; otherwise Windows scales them per monitor and
 //! the edges of a scaled monitor land in the wrong place.
 
-use std::{env, path::PathBuf};
+use std::{env, path::PathBuf, time::Instant};
 
 use anyhow::{Context, Result};
 use log::warn;
@@ -67,6 +67,19 @@ impl desktop::Desktop for Desktop {
 /// Opening HID devices needs no permission on Windows.
 pub fn access_granted() -> bool {
     true
+}
+
+/// Never exists on Windows: there is no permission to wait for.
+pub enum AccessWatch {}
+
+impl AccessWatch {
+    pub fn new() -> Result<Option<Self>> {
+        Ok(None)
+    }
+
+    pub fn poll(&mut self, _now: Instant) -> Result<()> {
+        match *self {}
+    }
 }
 
 pub fn config_dir() -> Result<PathBuf> {
