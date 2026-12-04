@@ -64,6 +64,11 @@ impl desktop::Desktop for Desktop {
     }
 }
 
+/// Opening HID devices needs no permission on Windows.
+pub fn access_granted() -> bool {
+    true
+}
+
 pub fn config_dir() -> Result<PathBuf> {
     env::var_os("APPDATA")
         .map(PathBuf::from)

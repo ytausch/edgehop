@@ -38,6 +38,12 @@ fn main() -> Result<()> {
             print!("{THIRD_PARTY_LICENSES}");
             Ok(())
         }
+        Mode::CheckAccess => {
+            if !sys::access_granted() {
+                bail!("Input Monitoring is not granted");
+            }
+            Ok(())
+        }
     }
 }
 

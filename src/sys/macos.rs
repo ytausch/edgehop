@@ -1,4 +1,4 @@
-//! The cursor and displays on macOS.
+//! The cursor and displays on macOS, and the Input Monitoring permission.
 //!
 //! Both come from Quartz, in global display coordinates: the origin is the
 //! top-left corner of the main display and y grows downwards. (AppKit's
@@ -61,6 +61,25 @@ impl desktop::Desktop for Desktop {
 unsafe extern "C" {
     // Missing from core-graphics.
     fn CGEventSourceButtonState(state: CGEventSourceStateID, button: CGMouseButton) -> bool;
+}
+
+// IOHIDRequestType and IOHIDAccessType from IOKit/hidsystem/IOHIDLib.h.
+const LISTEN_EVENT: u32 = 1;
+const ACCESS_GRANTED: u32 = 0;
+
+#[link(name = "IOKit", kind = "framework")]
+unsafe extern "C" {
+    fn IOHIDCheckAccess(request: u32) -> u32;
+}
+
+/// Whether this process may open keyboards: the Input Monitoring permission.
+///
+/// macOS settles this once per process. A grant given while edgehop runs
+/// applies only to a process started afterwards, and this keeps returning
+/// the answer from the start.
+pub fn access_granted() -> bool {
+    // SAFETY: plain IOKit call without pointers.
+    unsafe { IOHIDCheckAccess(LISTEN_EVENT) == ACCESS_GRANTED }
 }
 
 pub fn config_dir() -> Result<PathBuf> {

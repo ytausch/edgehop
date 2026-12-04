@@ -43,6 +43,12 @@ struct ModeArgs {
     /// Print the licenses of the third-party software in edgehop.
     #[arg(long)]
     licenses: bool,
+
+    /// Exit with success if this process may open the devices. `--watch`
+    /// runs this as a child while it waits for the Input Monitoring grant on
+    /// macOS, as only a new process sees a grant given after it started.
+    #[arg(long, hide = true)]
+    check_access: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -51,6 +57,7 @@ pub enum Mode {
     List,
     Switch(Channel),
     Licenses,
+    CheckAccess,
 }
 
 impl Cli {
@@ -62,6 +69,9 @@ impl Cli {
             } => Mode::Switch(channel),
             ModeArgs { list: true, .. } => Mode::List,
             ModeArgs { licenses: true, .. } => Mode::Licenses,
+            ModeArgs {
+                check_access: true, ..
+            } => Mode::CheckAccess,
             ModeArgs { .. } => Mode::Watch,
         }
     }
@@ -91,6 +101,19 @@ mod tests {
             Mode::Switch(2.try_into().unwrap())
         );
         assert_eq!(parse(&["--licenses"]).unwrap().mode(), Mode::Licenses);
+        assert_eq!(
+            parse(&["--check-access"]).unwrap().mode(),
+            Mode::CheckAccess
+        );
+    }
+
+    #[test]
+    fn hides_the_access_check() {
+        // Only from the options: clap still lists it in the usage line, as a
+        // member of the mode group.
+        let help = Cli::command().render_long_help().to_string();
+        let (_, options) = help.split_once("Options:").unwrap();
+        assert!(!options.contains("--check-access"));
     }
 
     #[test]
