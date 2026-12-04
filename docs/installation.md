@@ -101,20 +101,19 @@ To stop it, run `launchctl bootout gui/$(id -u)/io.github.ytausch.edgehop`.
 
 #### Input Monitoring
 
-Reading the cursor needs no permission. Opening a **keyboard's** HID++ interface does: macOS treats it as listening to the keyboard. Without it, the log shows the keyboard failing to open while the mouse still switches.
+Reading the cursor needs no permission. Opening a device's HID++ interface does: macOS treats it as listening to the keyboard. Without it, devices fail to open with `not permitted`. This always affects a keyboard, and over Bluetooth it can affect a mouse too.
 
-Grant **Input Monitoring** under System Settings → Privacy & Security:
+When `--watch` starts without **Input Monitoring**, it asks for it. macOS shows a prompt and adds edgehop to the list under System Settings → Privacy & Security → Input Monitoring, switched off. Switch it on. macOS applies a grant only to processes started after it, so edgehop checks for the grant every few seconds and restarts itself once it is there. There is no need to restart the agent.
 
-- For the LaunchAgent, grant it to the binary itself. Click **+**, press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>, and enter its path:
-  - pixi: `~/.pixi/envs/edgehop/bin/edgehop`. The `edgehop` in `~/.pixi/bin` is only a launcher that replaces itself with this binary, so macOS checks the grant against this one.
-  - Nix: the store path that `readlink -f "$(command -v edgehop)"` prints.
-  - Downloaded binary: `~/.local/bin/edgehop`.
+If edgehop is missing from the list, add it: click **+**, press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>, and enter the path of the binary, which the log also names:
 
-  Then restart the agent with `launchctl kickstart -k gui/$(id -u)/io.github.ytausch.edgehop`.
+- pixi: `~/.pixi/envs/edgehop/bin/edgehop`. The `edgehop` in `~/.pixi/bin` is only a launcher that replaces itself with this binary, so macOS checks the grant against this one.
+- Nix: the store path that `readlink -f "$(command -v edgehop)"` prints.
+- Downloaded binary: `~/.local/bin/edgehop`.
 
-- When running edgehop from a terminal, grant it to the terminal app.
+When running edgehop from a terminal, grant Input Monitoring to the terminal app instead.
 
-The grant belongs to that exact binary. After replacing it with a new version, for example through `pixi global update`, remove the old entry and add the binary again.
+The grant belongs to that exact binary. After replacing it with a new version, for example through `pixi global update` or a Nix update that changes the store path, edgehop asks again: switch the new entry on, and remove the old one.
 
 ## Stop starting at login
 
