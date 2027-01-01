@@ -24,7 +24,7 @@ toml = "1.1.6"
 core-graphics = "0.25.0"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "0.62.2", features = [
+windows = { version = "0.101.0", features = [
   "Win32_Foundation",
   "Win32_Graphics_Gdi",
   "Win32_UI_HiDpi",
@@ -35,7 +35,7 @@ windows = { version = "0.62.2", features = [
 # The host, not the target: winresource needs the Windows SDK's rc.exe.
 [target.'cfg(windows)'.build-dependencies]
 ico = "0.6.0"
-resvg = { version = "0.50.0", default-features = false }
+resvg = { version = "0.51.0", default-features = false }
 winresource = "0.1.31"
 
 [dev-dependencies]
